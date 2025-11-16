@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>生日快乐 🎂</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', 'SimHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* 彩带装饰 */
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 30px;
+            background: #f0f;
+            position: absolute;
+            animation: confetti-fall 3s linear infinite;
+        }
+
+        @keyframes confetti-fall {
+            to {
+                transform: translateY(100vh) rotate(360deg);
+            }
+        }
+
+        .confetti:nth-child(1) { left: 10%; animation-delay: 0s; background: #ff6b6b; }
+        .confetti:nth-child(2) { left: 20%; animation-delay: 0.5s; background: #4ecdc4; }
+        .confetti:nth-child(3) { left: 30%; animation-delay: 1s; background: #ffe66d; }
+        .confetti:nth-child(4) { left: 40%; animation-delay: 1.5s; background: #a8e6cf; }
+        .confetti:nth-child(5) { left: 50%; animation-delay: 2s; background: #ff8b94; }
+        .confetti:nth-child(6) { left: 60%; animation-delay: 0.3s; background: #c7ceea; }
+        .confetti:nth-child(7) { left: 70%; animation-delay: 1.2s; background: #ffd3b6; }
+        .confetti:nth-child(8) { left: 80%; animation-delay: 0.8s; background: #dcedc1; }
+        .confetti:nth-child(9) { left: 90%; animation-delay: 1.8s; background: #ffaaa5; }
+
+        /* 气球装饰 */
+        .balloon {
+            position: fixed;
+            width: 50px;
+            height: 70px;
+            border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(-5deg); }
+            50% { transform: translateY(-20px) rotate(5deg); }
+        }
+
+        .balloon:nth-child(10) { 
+            left: 5%; 
+            top: 10%; 
+            background: #ff6b6b; 
+            animation-delay: 0s;
+        }
+        .balloon:nth-child(11) { 
+            right: 5%; 
+            top: 15%; 
+            background: #4ecdc4; 
+            animation-delay: 1s;
+        }
+        .balloon:nth-child(12) { 
+            left: 15%; 
+            bottom: 10%; 
+            background: #ffe66d; 
+            animation-delay: 2s;
+        }
+
+        .container {
+            position: relative;
+            z-index: 10;
+        }
+
+        /* 信封样式 */
+        .envelope-wrapper {
+            perspective: 1000px;
+            cursor: pointer;
+        }
+
+        .envelope {
+            width: 300px;
+            height: 200px;
+            position: relative;
+            transition: transform 0.6s;
+        }
+
+        .envelope.opened {
+            transform: translateY(-50px);
+        }
+
+        .envelope-back {
+            width: 100%;
+            height: 100%;
+            background: #f4e4c1;
+            border: 2px solid #d4a574;
+            position: relative;
+        }
+
+        .envelope-flap {
+            width: 0;
+            height: 0;
+            border-left: 150px solid transparent;
+            border-right: 150px solid transparent;
+            border-top: 100px solid #e8d4a8;
+            position: absolute;
+            top: 0;
+            left: 0;
+            transform-origin: top center;
+            transition: transform 0.6s;
+            border-top-color: #e8d4a8;
+            z-index: 3;
+        }
+
+        .envelope.opened .envelope-flap {
+            transform: rotateX(180deg);
+        }
+
+        .envelope-front {
+            width: 100%;
+            height: 100%;
+            background: #f4e4c1;
+            border: 2px solid #d4a574;
+            position: absolute;
+            top: 0;
+            left: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: #8b6f47;
+            font-weight: bold;
+            z-index: 2;
+        }
+
+        .click-hint {
+            position: absolute;
+            bottom: -40px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: white;
+            font-size: 14px;
+            animation: pulse 2s infinite;
+            white-space: nowrap;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        /* 信纸样式 */
+        .letter {
+            width: 600px;
+            max-width: 90vw;
+            max-height: 80vh;
+            background: #fffef7;
+            padding: 40px;
+            border-radius: 8px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            opacity: 0;
+            transition: all 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            z-index: 5;
+            overflow-y: auto;
+            background-image: 
+                repeating-linear-gradient(
+                    transparent,
+                    transparent 29px,
+                    #e8e8e8 29px,
+                    #e8e8e8 30px
+                );
+        }
+
+        .letter.show {
+            transform: translate(-50%, -50%) scale(1);
+            opacity: 1;
+        }
+
+        .letter-header {
+            font-size: 20px;
+            color: #8b6f47;
+            margin-bottom: 20px;
+            font-weight: bold;
+            text-align: right;
+        }
+
+        .letter-content {
+            font-size: 16px;
+            line-height: 30px;
+            color: #333;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        .letter-footer {
+            margin-top: 30px;
+            text-align: right;
+            font-size: 18px;
+            color: #8b6f47;
+            font-weight: bold;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: #667eea;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.3s;
+        }
+
+        .close-btn:hover {
+            background: #764ba2;
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .letter {
+                padding: 20px;
+            }
+            
+            .letter-content {
+                font-size: 14px;
+                line-height: 28px;
+            }
+
+            .envelope {
+                width: 250px;
+                height: 166px;
+            }
+
+            .envelope-flap {
+                border-left: 125px solid transparent;
+                border-right: 125px solid transparent;
+                border-top: 83px solid #e8d4a8;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 彩带装饰 -->
+    <div class="confetti"></div>
+    <div class="confetti"></div>
+    <div class="confetti"></div>
+    <div class="confetti"></div>
+    <div class="confetti"></div>
+    <div class="confetti"></div>
+    <div class="confetti"></div>
+    <div class="confetti"></div>
+    <div class="confetti"></div>
+
+    <!-- 气球装饰 -->
+    <div class="balloon"></div>
+    <div class="balloon"></div>
+    <div class="balloon"></div>
+
+    <div class="container">
+        <!-- 信封 -->
+        <div class="envelope-wrapper" id="envelopeWrapper">
+            <div class="envelope" id="envelope">
+                <div class="envelope-back"></div>
+                <div class="envelope-flap"></div>
+                <div class="envelope-front">
+                    🎂 致 牢庄
+                </div>
+            </div>
+            <div class="click-hint" id="clickHint">点击打开信封 ✨</div>
+        </div>
+
+        <!-- 信纸 -->
+        <div class="letter" id="letter">
+            <button class="close-btn" id="closeBtn">×</button>
+            <div class="letter-header">to 牢庄</div>
+            <div class="letter-content">刚要提笔，又不知道要写啥了。毕竟这又不是你最重要的一个生日,我们也不是以后就不见面了,写信看上去似乎确实是小题大做了…但是我突然想到,虽然和你们时常聚餐,表露自己的部分倒是鲜有。既然如此,那我先写写我自己吧,哈哈哈哈哈。
+
+今年依旧是忙碌但是毫无头绪的一年,每天望着6-7项的todo list真是让我汗流浃背……这学期我每天晚上都会根据回寝路上是否哼歌来衡量自己的精神状态,如果哼了就还行,没哼的话——怎么办,那就没哼呗。实际上,我也好久没哼了,可能没有新歌输入也是一大原因之一吧……我也不知道了。
+
+为什么那么忙？其实主要还是课业的原因吧,这学期上三门主课,下学期上五门,整个大三几乎都是满课,电气就是这样一年更比一年忙的学科。更不用提每门课都有的课程设计和实验和实验报告……给你写信的时候,我手里还压着三份数据呢😭
+
+课业忙,其他的事情也无暇处理了。也许你还记得之前的鸟类平台小程序的项目,我是负责人,但是我已经很久没有碰过了……还有ai方面的学习,像mcp、agent、rag向量数据库,这些如雷贯耳的名字我真想知道是怎么运作的,但是我真的是分身乏术(在这个方面杰哥比我做的好太多了)。也就是说,看上去忙的不行,但是实际上很多东西也没有什么进展😓,我经常是这样的。
+
+我在想,是否是我grab的东西太多了导致顾此失彼呢？比如说,课程的老师布置了一个音频电路的设计作业,我只是草草找了个开源修改一下就交了,可是其中的原理我未尝深究。也许把一些事情推掉,是不是会减轻自己的压力呢？
+
+答案也许是yes,但是我实在没办法这样做……在参与之前我给了他们承诺,承诺能够学到知识、共同协作、拿到奖项等等,冒然退出一定会让他们失望,我自己也不好受。因此,我似乎只能在敷衍了事和了无止尽的任务中周旋了。
+
+目前我的破局方法是:使劲肝。毕竟时间就像海绵里的水,因此我把作息调整到1:30睡觉,7:30起床,偶尔睡午觉来补充精力。但是说实话,这个方法也只是饮鸩止渴罢了。最近我总是莫名其妙地头疼,一坐就是好几个小时,眼睛也干得不行——我tm才二十出头啊喂！😅。这周跑1km体测,我跑完第二天小腿和大腿内侧四块肌肉全抽筋了,下楼都和霍金似的,真没绷住。
+
+有时候夜深人静的时候,我也会躺在床上想,这样值得吗?为了这些deadline、这些承诺、这些看起来很重要的事情,把自己抽成陀螺一样转个不停,连好好吃顿饭、好好睡个觉都成了奢侈。写这封信的初衷,其实也是想跟你说说这些——牢庄啊,千万要善待自己口牙。我知道你也是个对自己要求高的人,做事情也认真负责,但是真的,有些时候学会说"不"比学会说"好的"更重要。身体是革命的本钱这话虽然老套,但是真的是实打实的真理。
+
+所以啊,趁你现在还好好的,一定要好好放松。该吃吃该睡睡,周末约朋友出去玩玩,听听新歌看看电影,这些看似"浪费时间"的事情,其实才是让我们保持人样的东西。
+
+生日快乐！祝你每天晚上都能哼歌回寝：）</div>
+            <div class="letter-footer">💝</div>
+        </div>
+    </div>
+
+    <script>
+        const envelope = document.getElementById('envelope');
+        const envelopeWrapper = document.getElementById('envelopeWrapper');
+        const letter = document.getElementById('letter');
+        const closeBtn = document.getElementById('closeBtn');
+        const clickHint = document.getElementById('clickHint');
+
+        let isOpen = false;
+
+        envelopeWrapper.addEventListener('click', function() {
+            if (!isOpen) {
+                envelope.classList.add('opened');
+                clickHint.style.display = 'none';
+                
+                setTimeout(() => {
+                    letter.classList.add('show');
+                    envelopeWrapper.style.pointerEvents = 'none';
+                }, 600);
+                
+                isOpen = true;
+            }
+        });
+
+        closeBtn.addEventListener('click', function(e) {
+            e.stopPropagation();
+            letter.classList.remove('show');
+            
+            setTimeout(() => {
+                envelope.classList.remove('opened');
+                clickHint.style.display = 'block';
+                envelopeWrapper.style.pointerEvents = 'auto';
+                isOpen = false;
+            }, 300);
+        });
+    </script>
+</body>
+</html>
